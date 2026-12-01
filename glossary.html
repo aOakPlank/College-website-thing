@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>LLM Primer - Glossary</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cg%20fill='none'%20stroke='%237c5cff'%20stroke-width='1.7'%3E%3Cellipse%20cx='12'%20cy='12'%20rx='3'%20ry='8.5'/%3E%3Cellipse%20cx='12'%20cy='12'%20rx='3'%20ry='8.5'%20transform='rotate(60%2012%2012)'/%3E%3Cellipse%20cx='12'%20cy='12'%20rx='3'%20ry='8.5'%20transform='rotate(120%2012%2012)'/%3E%3C/g%3E%3Ccircle%20cx='12'%20cy='12'%20r='1.6'%20fill='%237c5cff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<div class="video-bg" aria-hidden="true">
+  <video autoplay muted loop playsinline preload="auto">
+    <source src="assets/video/bg-loop.mp4" type="video/mp4">
+  </video>
+</div>
+<div class="page">
+<div class="app">
+  <header class="nav">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" style="width:38px;height:38px;border-radius:12px" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="12" cy="12" rx="3" ry="8.5"/><ellipse cx="12" cy="12" rx="3" ry="8.5" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="3" ry="8.5" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></span>
+      <span>
+        <span class="b-name">LLM Primer</span>
+        <span class="b-sub">how language models work</span>
+      </span>
+    </a>
+    <nav class="links" aria-label="Pages">
+        <a href="index.html">Home</a>
+        <a href="training.html">Training</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="hardware.html">Hardware</a>
+        <a href="models.html">Models</a>
+        <a href="timeline.html">Timeline</a>
+        <a href="glossary.html" class="on">Glossary</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- chapter hero -->
+    <section class="ch-hero">
+      <span class="ch-kicker" style="position:relative;z-index:1">CH 06, glossary</span>
+      <h1 style="position:relative;z-index:1">Every term, <em>one index.</em></h1>
+      <p class="ch-lede" style="position:relative;z-index:1">
+        Thirty terms drawn from the chapters above. Filter by category, or search by name.
+        Each definition is one or two sentences: enough to pin the meaning, short enough to
+        scan.
+      </p>
+    </section>
+
+    <!-- filter and search -->
+    <div class="glos-bar">
+      <div class="glos-filter" id="glosFilter">
+        <button class="on" data-cat="all">All</button>
+        <button data-cat="architecture">Architecture</button>
+        <button data-cat="routing">Routing</button>
+        <button data-cat="training">Training</button>
+        <button data-cat="hardware">Hardware</button>
+        <button data-cat="metrics">Metrics</button>
+      </div>
+      <label class="glos-search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.2-3.2"/></svg>
+        <input id="glosSearch" type="text" placeholder="Search terms..." autocomplete="off">
+      </label>
+    </div>
+
+    <!-- glossary grid -->
+    <div class="glos-grid" id="glosGrid">
+      <div class="glos-item" data-cat="architecture" data-term="mixture-of-experts">
+          <span class="gi-cat">Architecture</span>
+          <div class="gi-term">Mixture-of-Experts</div>
+          <div class="gi-def">A layer whose FFN slot becomes N experts plus a learned gate that activates a sparse subset per token. Decouples capacity (N) from compute (k).</div>
+        </div>
+      <div class="glos-item" data-cat="architecture" data-term="expert">
+          <span class="gi-cat">Architecture</span>
+          <div class="gi-term">Expert</div>
+          <div class="gi-def">One SwiGLU FFN sub-network (gate, up, and down matrices). Architecturally identical to a dense FFN, selected by the router.</div>
+        </div>
+      <div class="glos-item" data-cat="routing" data-term="gate">
+          <span class="gi-cat">Routing</span>
+          <div class="gi-term">Gate<span class="gi-abbr">router</span></div>
+          <div class="gi-def">Linear map from hidden state to N scores, then softmax plus top-k. Typically tens of thousands of parameters inside a model with billions.</div>
+        </div>
+      <div class="glos-item" data-cat="routing" data-term="top-k routing">
+          <span class="gi-cat">Routing</span>
+          <div class="gi-term">Top-k routing</div>
+          <div class="gi-def">Keep the k highest-scoring experts. k=1 is Switch, k=2 is Mixtral, k=8 over a large pool is DeepSeek-V3 and Kimi K2.</div>
+        </div>
+      <div class="glos-item" data-cat="routing" data-term="softmax gate">
+          <span class="gi-cat">Routing</span>
+          <div class="gi-term">Softmax gate</div>
+          <div class="gi-def">exp(h_i) divided by the sum of exp(h_j). Survivors are typically renormalized after top-k so the magnitudes stay stable.</div>
+        </div>
+      <div class="glos-item" data-cat="routing" data-term="noisy top-k gating">
+          <span class="gi-cat">Routing</span>
+          <div class="gi-term">Noisy top-k gating</div>
+          <div class="gi-def">Shazeer 2017. Learned per-expert Gaussian noise added before selection, annealed as training matures. Forces exploration of cold experts.</div>
+        </div>
+      <div class="glos-item" data-cat="architecture" data-term="shared expert">
+          <span class="gi-cat">Architecture</span>
+          <div class="gi-term">Shared expert</div>
+          <div class="gi-def">An always-active expert anchoring common knowledge. DeepSeek-V2 uses 2 shared alongside 160 routed.</div>
+        </div>
+      <div class="glos-item" data-cat="architecture" data-term="fine-grained experts">
+          <span class="gi-cat">Architecture</span>
+          <div class="gi-term">Fine-grained experts</div>
+          <div class="gi-def">Many smaller experts at the same active budget. DBRX uses 16 with top-4, DeepSeek-V3 uses 256 with top-8.</div>
+        </div>
+      <div class="glos-item" data-cat="architecture" data-term="dense plus moe hybrid">
+          <span class="gi-cat">Architecture</span>
+          <div class="gi-term">Dense plus MoE hybrid</div>
+          <div class="gi-def">Interleaving dense and MoE layers. Arctic runs 10B dense alongside a 128-expert MoE for 480B total.</div>
+        </div>
+      <div class="glos-item" data-cat="architecture" data-term="swiglu">
+          <span class="gi-cat">Architecture</span>
+          <div class="gi-term">SwiGLU</div>
+          <div class="gi-def">The standard expert FFN: down(SiLU(gate(x)) times up(x)). Three matrices, one activation, one element-wise multiply.</div>
+        </div>
+      <div class="glos-item" data-cat="architecture" data-term="rmsnorm">
+          <span class="gi-cat">Architecture</span>
+          <div class="gi-term">RMSNorm</div>
+          <div class="gi-def">x divided by the root mean square of x, times a learned gamma. No mean subtraction, cheaper than LayerNorm, standard pre-norm.</div>
+        </div>
+      <div class="glos-item" data-cat="architecture" data-term="mla">
+          <span class="gi-cat">Architecture</span>
+          <div class="gi-term">MLA<span class="gi-abbr">Multi-head Latent Attention</span></div>
+          <div class="gi-def">DeepSeek-V2. Compresses the KV cache via a low-rank latent c(KV) reconstructed by up-projections. Makes 128K context affordable.</div>
+        </div>
+      <div class="glos-item" data-cat="training" data-term="auxiliary load-balancing loss">
+          <span class="gi-cat">Training</span>
+          <div class="gi-term">Auxiliary load-balancing loss</div>
+          <div class="gi-def">Switch term: alpha times N times sum of (f_i times P_i), alpha = 0.01. f_i is the realized token fraction, P_i the mean gate probability.</div>
+        </div>
+      <div class="glos-item" data-cat="training" data-term="auxiliary-loss-free balancing">
+          <span class="gi-cat">Training</span>
+          <div class="gi-term">Auxiliary-loss-free balancing</div>
+          <div class="gi-def">DeepSeek-V3. Per-expert bias controller, nudged up for underused experts and down for overloaded ones, with no gradient pollution.</div>
+        </div>
+      <div class="glos-item" data-cat="training" data-term="expert collapse">
+          <span class="gi-cat">Training</span>
+          <div class="gi-term">Expert collapse</div>
+          <div class="gi-def">Pathology where the gate concentrates on a shrinking set of experts. Dormant experts get no gradient, capacity shrinks toward dense.</div>
+        </div>
+      <div class="glos-item" data-cat="training" data-term="capacity factor">
+          <span class="gi-cat">Training</span>
+          <div class="gi-term">Capacity factor</div>
+          <div class="gi-def">capacity = (tokens divided by N) times k times CF. CF below 1 drops aggressively, CF above 1.5 nearly eliminates drops.</div>
+        </div>
+      <div class="glos-item" data-cat="training" data-term="dropped token">
+          <span class="gi-cat">Training</span>
+          <div class="gi-term">Dropped token</div>
+          <div class="gi-def">A token routed to a full-buffer expert. It skips the FFN and rides the residual stream. High drop rate is a routing-health alarm.</div>
+        </div>
+      <div class="glos-item" data-cat="hardware" data-term="expert parallelism">
+          <span class="gi-cat">Hardware</span>
+          <div class="gi-term">Expert parallelism<span class="gi-abbr">EP</span></div>
+          <div class="gi-def">Slicing experts across GPUs. Each MoE layer triggers two all-to-alls: dispatch and combine.</div>
+        </div>
+      <div class="glos-item" data-cat="hardware" data-term="all-to-all dispatch">
+          <span class="gi-cat">Hardware</span>
+          <div class="gi-term">All-to-all dispatch</div>
+          <div class="gi-def">Tokens fly from their home GPU to whichever GPU holds the routed expert. Two exchanges per MoE layer, 61 deep on K2.</div>
+        </div>
+      <div class="glos-item" data-cat="hardware" data-term="vram residency">
+          <span class="gi-cat">Hardware</span>
+          <div class="gi-term">VRAM residency</div>
+          <div class="gi-def">Every expert sits in VRAM whether it fires or not. A 1T-param model needs roughly 2TB in FP16 just to sit there.</div>
+        </div>
+      <div class="glos-item" data-cat="hardware" data-term="kv cache">
+          <span class="gi-cat">Hardware</span>
+          <div class="gi-term">KV cache</div>
+          <div class="gi-def">Stored K and V per token, 2 times layers times kv_dim bytes. Grows linearly with context length and batch size.</div>
+        </div>
+      <div class="glos-item" data-cat="hardware" data-term="memory bandwidth">
+          <span class="gi-cat">Hardware</span>
+          <div class="gi-term">Memory bandwidth</div>
+          <div class="gi-def">HBM bytes per second. H100 hits 3.35 TB/s. Decode is bandwidth-bound: tokens per second is at most bandwidth divided by active bytes.</div>
+        </div>
+      <div class="glos-item" data-cat="hardware" data-term="expert offloading">
+          <span class="gi-cat">Hardware</span>
+          <div class="gi-term">Expert offloading</div>
+          <div class="gi-def">Cold experts in host RAM. PCIe is roughly 0.064 TB/s, about 50x slower than HBM. Production prefers residency when it fits.</div>
+        </div>
+      <div class="glos-item" data-cat="metrics" data-term="active parameters">
+          <span class="gi-cat">Metrics</span>
+          <div class="gi-term">Active parameters</div>
+          <div class="gi-def">Per-token count: shared blocks plus k expert FFNs times layers. DeepSeek-V3 activates 37B of its 671B.</div>
+        </div>
+      <div class="glos-item" data-cat="metrics" data-term="capacity multiplier">
+          <span class="gi-cat">Metrics</span>
+          <div class="gi-term">Capacity multiplier</div>
+          <div class="gi-def">Total divided by active. Mixtral 3.6x, K2 31.3x, Switch-C 61.5x.</div>
+        </div>
+      <div class="glos-item" data-cat="metrics" data-term="load entropy">
+          <span class="gi-cat">Metrics</span>
+          <div class="gi-term">Load entropy</div>
+          <div class="gi-def">Shannon entropy of the token distribution over experts. log N when balanced, approaching zero on collapse.</div>
+        </div>
+      <div class="glos-item" data-cat="metrics" data-term="sparsity ratio">
+          <span class="gi-cat">Metrics</span>
+          <div class="gi-term">Sparsity ratio</div>
+          <div class="gi-def">Active divided by total, in percent. About 27% in the Mixtral era, 3 to 5% in Arctic, V3, and K2.</div>
+        </div>
+      <div class="glos-item" data-cat="training" data-term="fp8 training">
+          <span class="gi-cat">Training</span>
+          <div class="gi-term">FP8 training</div>
+          <div class="gi-def">8-bit floats, native on Hopper. DeepSeek-V3 pretrained in FP8, halving memory traffic and roughly doubling math throughput.</div>
+        </div>
+      <div class="glos-item" data-cat="training" data-term="mtp">
+          <span class="gi-cat">Training</span>
+          <div class="gi-term">MTP<span class="gi-abbr">Multi-Token Prediction</span></div>
+          <div class="gi-def">DeepSeek-V3 auxiliary objective: predict several future tokens from one position during training. Cheap signal, helps planning.</div>
+        </div>
+      <div class="glos-item" data-cat="architecture" data-term="residual stream">
+          <span class="gi-cat">Architecture</span>
+          <div class="gi-term">Residual stream</div>
+          <div class="gi-def">The running sum x = x + Block(Norm(x)). Shared working memory. Why attention must stay shared across experts in an MoE layer.</div>
+        </div>
+      <div class="glos-empty" id="glosEmpty" hidden>No terms match. Try a different category or search.</div>
+    </div>
+
+    <!-- sources -->
+    <div class="sources">
+      <h4>Sources</h4>
+      <ul>
+        <li><span class="src-tag">arXiv 2412.19437</span> <a href="https://arxiv.org/abs/2412.19437">DeepSeek-V3 (MLA, aux-loss-free, FP8)</a></li>
+        <li><span class="src-tag">arXiv 2101.03961</span> <a href="https://arxiv.org/abs/2101.03961">Switch Transformers</a></li>
+        <li><span class="src-tag">arXiv 2401.04088</span> <a href="https://arxiv.org/abs/2401.04088">Mixtral of Experts</a></li>
+        <li><span class="src-tag">arXiv 1701.06538</span> <a href="https://arxiv.org/abs/1701.06538">Outrageously Large Neural Networks</a></li>
+      </ul>
+    </div>
+
+    <!-- previous and next chapter -->
+    <nav class="ch-foot">
+      <a class="prev" href="timeline.html">
+        <span class="cf-dir">previous chapter</span>
+        <span class="cf-title">Timeline</span>
+      </a>
+      <a class="next" href="index.html">
+        <span class="cf-dir">back to the start</span>
+        <span class="cf-title">Home</span>
+      </a>
+    </nav>
+
+  </main>
+  <footer class="foot">
+    <span><b>LLM Primer</b>, a plain-language guide to large language models</span>
+    <span>static HTML, CSS, and one small script</span>
+    <span class="f-links">
+      <a href="index.html">Home</a>
+      <a href="training.html">Training</a>
+      <a href="glossary.html">Glossary</a>
+    </span>
+  </footer>
+</div>
+</div>
+<script src="js/filter.js"></script>
+</body>
+</html>

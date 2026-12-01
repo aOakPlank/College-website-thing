@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>LLM Primer - Models</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cg%20fill='none'%20stroke='%237c5cff'%20stroke-width='1.7'%3E%3Cellipse%20cx='12'%20cy='12'%20rx='3'%20ry='8.5'/%3E%3Cellipse%20cx='12'%20cy='12'%20rx='3'%20ry='8.5'%20transform='rotate(60%2012%2012)'/%3E%3Cellipse%20cx='12'%20cy='12'%20rx='3'%20ry='8.5'%20transform='rotate(120%2012%2012)'/%3E%3C/g%3E%3Ccircle%20cx='12'%20cy='12'%20r='1.6'%20fill='%237c5cff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<div class="video-bg" aria-hidden="true">
+  <video autoplay muted loop playsinline preload="auto">
+    <source src="assets/video/bg-loop.mp4" type="video/mp4">
+  </video>
+</div>
+<div class="page">
+<div class="app">
+  <header class="nav">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" style="width:38px;height:38px;border-radius:12px" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="12" cy="12" rx="3" ry="8.5"/><ellipse cx="12" cy="12" rx="3" ry="8.5" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="3" ry="8.5" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></span>
+      <span>
+        <span class="b-name">LLM Primer</span>
+        <span class="b-sub">how language models work</span>
+      </span>
+    </a>
+    <nav class="links" aria-label="Pages">
+        <a href="index.html">Home</a>
+        <a href="training.html">Training</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="hardware.html">Hardware</a>
+        <a href="models.html" class="on">Models</a>
+        <a href="timeline.html">Timeline</a>
+        <a href="glossary.html">Glossary</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- chapter hero -->
+    <section class="ch-hero">
+      <span class="ch-kicker">CH 04, models</span>
+      <h1>Thirteen systems, <em>one table.</em></h1>
+      <p class="ch-lede">
+        Every landmark Mixture-of-Experts system from 2020 to 2025, side by side. Parameter
+        counts, active parameters, expert count, top-k routing, context length, license, and
+        the one thing that made each model matter. Every number is from a primary source. The
+        cards carry the notes; the table holds the numbers.
+      </p>
+    </section>
+
+    <!-- key numbers -->
+    <section class="sec" style="padding-top:0">
+      <div class="sec-inner">
+        <div class="kpi-strip">
+          <div class="kpi"><span class="k-num">1T</span><span class="k-label">largest total params</span><span class="k-note">Kimi K2, Jul 2025</span></div>
+          <div class="kpi"><span class="k-num">384</span><span class="k-label">most experts</span><span class="k-note">Kimi K2 per layer</span></div>
+          <div class="kpi"><span class="k-num">10M</span><span class="k-label">longest context</span><span class="k-note">Llama 4 Scout</span></div>
+          <div class="kpi"><span class="k-num">3.2%</span><span class="k-label">lowest active ratio</span><span class="k-note">Kimi K2</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-inner">
+        <div class="sec-head">
+          <span class="sec-num">01</span>
+          <h2>The <em>cross-index.</em></h2>
+        </div>
+        <p class="sec-lede">
+          Filter by minimum active parameter count, or search by name. The cards above each row
+          summarize what made each model notable; the table holds the numbers.
+        </p>
+
+        <!-- filter and search -->
+        <div class="glos-bar" style="max-width:1080px;margin:0;padding:0 0 18px">
+          <div class="glos-filter" id="modelFilter">
+            <button class="on" data-min="0">All</button>
+            <button data-min="0" data-max="0.06">Ultra-sparse (<6%)</button>
+            <button data-min="0.06" data-max="0.12">Healthy (6 to 12%)</button>
+            <button data-min="0.12" data-max="0.25">Coarse (12 to 25%)</button>
+            <button data-min="0.25">Effectively dense (>25%)</button>
+          </div>
+          <label class="glos-search">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.2-3.2"/></svg>
+            <input id="modelSearch" type="text" placeholder="Search models..." autocomplete="off">
+          </label>
+        </div>
+
+        <!-- model cards -->
+        <div class="g g3" id="modelCards">
+        <div class="feat" data-model-name="gshard" data-min="0.05">
+            <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></span>
+            <h3>GShard <span style="font-family:var(--mono);font-size:11px;color:var(--faint);font-weight:600;margin-left:6px">2020</span></h3>
+            <p>Industrialized MoE for transformer translation. top-2 over up to 2048 experts. Expert parallelism and all-to-all machinery inherited by every cluster since.</p>
+            <p style="font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:4px">600B total / 30B active / 5.0% / 2048 experts / top-2</p>
+          </div>
+        <div class="feat" data-model-name="switch-c" data-min="0.01625">
+            <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></span>
+            <h3>Switch-C <span style="font-family:var(--mono);font-size:11px;color:var(--faint);font-weight:600;margin-left:6px">2021</span></h3>
+            <p>Stripped to top-1 routing and scaled to 1.6T over 2048 experts. The canonical alpha=0.01 load-balancing loss comes from here.</p>
+            <p style="font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:4px">1.6T total / 26B active / 1.6% / 2048 experts / top-1</p>
+          </div>
+        <div class="feat" data-model-name="glam" data-min="0.0805">
+            <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></span>
+            <h3>GLaM <span style="font-family:var(--mono);font-size:11px;color:var(--faint);font-weight:600;margin-left:6px">2021</span></h3>
+            <p>1.2T over 64 experts per MoE layer, 96.6B active. Beat GPT-3 zero-shot at roughly one-third the training energy.</p>
+            <p style="font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:4px">1.2T total / 96.6B active / 8.1% / 64 experts / top-2</p>
+          </div>
+        <div class="feat" data-model-name="mixtral 8x7b" data-min="0.2762312633832976">
+            <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></span>
+            <h3>Mixtral 8x7B <span style="font-family:var(--mono);font-size:11px;color:var(--faint);font-weight:600;margin-left:6px">2023</span></h3>
+            <p>The open watershed. 8 experts, top-2, 46.7B/12.9B. Matched Llama 2 70B at roughly 6x faster inference and 13B-class serving cost.</p>
+            <p style="font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:4px">46.7B total / 12.9B active / 27.6% / 8 experts / top-2</p>
+          </div>
+        <div class="feat" data-model-name="dbrx" data-min="0.2727272727272727">
+            <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></span>
+            <h3>DBRX <span style="font-family:var(--mono);font-size:11px;color:var(--faint);font-weight:600;margin-left:6px">2024</span></h3>
+            <p>Fine-grained 16 experts with top-4 routing. 132B/36B. Trained on 12T tokens of text and code.</p>
+            <p style="font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:4px">132B total / 36B active / 27.3% / 16 experts / top-4</p>
+          </div>
+        <div class="feat" data-model-name="grok-1" data-min="0.27388535031847133">
+            <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></span>
+            <h3>Grok-1 <span style="font-family:var(--mono);font-size:11px;color:var(--faint);font-weight:600;margin-left:6px">2024</span></h3>
+            <p>314B mixture of 8 experts, 2 active. 64 layers, 48 query heads / 8 KV heads (multi-query attention). Raw base checkpoint.</p>
+            <p style="font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:4px">314B total / 86B active / 27.4% / 8 experts / top-2</p>
+          </div>
+        <div class="feat" data-model-name="snowflake arctic" data-min="0.035416666666666666">
+            <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></span>
+            <h3>Snowflake Arctic <span style="font-family:var(--mono);font-size:11px;color:var(--faint);font-weight:600;margin-left:6px">2024</span></h3>
+            <p>Dense-MoE hybrid. 10B dense plus a residual 128x3.66B MoE, totaling 480B/17B with top-2 routing. Enterprise-targeted.</p>
+            <p style="font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:4px">480B total / 17B active / 3.5% / 128 experts / top-2</p>
+          </div>
+        <div class="feat" data-model-name="deepseek-v2" data-min="0.08898305084745763">
+            <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></span>
+            <h3>DeepSeek-V2 <span style="font-family:var(--mono);font-size:11px;color:var(--faint);font-weight:600;margin-left:6px">2024</span></h3>
+            <p>Introduced Multi-head Latent Attention and shared experts. 236B/21B. 2 shared + 160 routed, top-6 of the routed pool.</p>
+            <p style="font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:4px">236B total / 21B active / 8.9% / 160 + 2 shared experts / top-6</p>
+          </div>
+        <div class="feat" data-model-name="deepseek-v3" data-min="0.05514157973174367">
+            <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></span>
+            <h3>DeepSeek-V3 <span style="font-family:var(--mono);font-size:11px;color:var(--faint);font-weight:600;margin-left:6px">2024</span></h3>
+            <p>671B/37B, top-8 of 256 routed plus 1 shared. FP8 training, auxiliary-loss-free balancing. 14.8T tokens, 2.788M H800-hours (~$5.576M), MMLU 88.5.</p>
+            <p style="font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:4px">671B total / 37B active / 5.5% / 256 + 1 shared experts / top-8</p>
+          </div>
+        <div class="feat" data-model-name="llama 4 scout" data-min="0.1559633027522936">
+            <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></span>
+            <h3>Llama 4 Scout <span style="font-family:var(--mono);font-size:11px;color:var(--faint);font-weight:600;margin-left:6px">2025</span></h3>
+            <p>Meta first MoE, natively multimodal, iRoPE attention. Scout is 109B/17B over 16 experts with a 10M context window.</p>
+            <p style="font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:4px">109B total / 17B active / 15.6% / 16 experts / top--</p>
+          </div>
+        <div class="feat" data-model-name="llama 4 maverick" data-min="0.0425">
+            <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></span>
+            <h3>Llama 4 Maverick <span style="font-family:var(--mono);font-size:11px;color:var(--faint);font-weight:600;margin-left:6px">2025</span></h3>
+            <p>Same 17B active core as Scout, but 400B total over 128 experts. 1M context window.</p>
+            <p style="font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:4px">400B total / 17B active / 4.3% / 128 experts / top--</p>
+          </div>
+        <div class="feat" data-model-name="qwen3-235b-a22b" data-min="0.09361702127659574">
+            <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></span>
+            <h3>Qwen3-235B-A22B <span style="font-family:var(--mono);font-size:11px;color:var(--faint);font-weight:600;margin-left:6px">2025</span></h3>
+            <p>235B/22B, 128 experts top-8. Hybrid thinking mode toggles reasoning depth. 32K native, 131K with YaRN.</p>
+            <p style="font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:4px">235B total / 22B active / 9.4% / 128 experts / top-8</p>
+          </div>
+        <div class="feat" data-model-name="kimi k2" data-min="0.032">
+            <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></span>
+            <h3>Kimi K2 <span style="font-family:var(--mono);font-size:11px;color:var(--faint);font-weight:600;margin-left:6px">2025</span></h3>
+            <p>1T/32B, 8 of 384 experts plus 1 shared. 61 layers, 256K context. Trained on 15.5T tokens with zero loss spikes via MuonClip. Agentic-first.</p>
+            <p style="font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:4px">1.0T total / 32B active / 3.2% / 384 + 1 shared experts / top-8</p>
+          </div>
+        </div>
+
+        <!-- comparison table -->
+        <div class="table-wrap" style="margin-top:24px">
+          <table class="cmp" id="modelTable">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Year</th>
+                <th class="num">Total</th>
+                <th class="num">Active</th>
+                <th class="num">% act</th>
+                <th class="num">Experts</th>
+                <th class="num">Top-k</th>
+                <th class="num">Context</th>
+                <th>License</th>
+              </tr>
+            </thead>
+            <tbody id="modelRows">
+            <tr data-model-name="gshard" data-min="0.05">
+                <td><b>GShard</b></td>
+                <td>2020</td>
+                <td class="num">600B</td>
+                <td class="num">30B</td>
+                <td class="num"><span class="pill">5.0%</span></td>
+                <td class="num">2048</td>
+                <td class="num">2</td>
+                <td class="num">-</td>
+                <td>internal</td>
+              </tr>
+            <tr data-model-name="switch-c" data-min="0.01625">
+                <td><b>Switch-C</b></td>
+                <td>2021</td>
+                <td class="num">1.6T</td>
+                <td class="num">26B</td>
+                <td class="num"><span class="pill">1.6%</span></td>
+                <td class="num">2048</td>
+                <td class="num">1</td>
+                <td class="num">-</td>
+                <td>internal</td>
+              </tr>
+            <tr data-model-name="glam" data-min="0.0805">
+                <td><b>GLaM</b></td>
+                <td>2021</td>
+                <td class="num">1.2T</td>
+                <td class="num">96.6B</td>
+                <td class="num"><span class="pill">8.1%</span></td>
+                <td class="num">64</td>
+                <td class="num">2</td>
+                <td class="num">-</td>
+                <td>internal</td>
+              </tr>
+            <tr data-model-name="mixtral 8x7b" data-min="0.2762312633832976">
+                <td><b>Mixtral 8x7B</b></td>
+                <td>2023</td>
+                <td class="num">46.7B</td>
+                <td class="num">12.9B</td>
+                <td class="num"><span class="pill dn">27.6%</span></td>
+                <td class="num">8</td>
+                <td class="num">2</td>
+                <td class="num">32K</td>
+                <td>Apache 2.0</td>
+              </tr>
+            <tr data-model-name="dbrx" data-min="0.2727272727272727">
+                <td><b>DBRX</b></td>
+                <td>2024</td>
+                <td class="num">132B</td>
+                <td class="num">36B</td>
+                <td class="num"><span class="pill dn">27.3%</span></td>
+                <td class="num">16</td>
+                <td class="num">4</td>
+                <td class="num">32K</td>
+                <td>Databricks</td>
+              </tr>
+            <tr data-model-name="grok-1" data-min="0.27388535031847133">
+                <td><b>Grok-1</b></td>
+                <td>2024</td>
+                <td class="num">314B</td>
+                <td class="num">86B</td>
+                <td class="num"><span class="pill dn">27.4%</span></td>
+                <td class="num">8</td>
+                <td class="num">2</td>
+                <td class="num">8K</td>
+                <td>Apache 2.0</td>
+              </tr>
+            <tr data-model-name="snowflake arctic" data-min="0.035416666666666666">
+                <td><b>Snowflake Arctic</b></td>
+                <td>2024</td>
+                <td class="num">480B</td>
+                <td class="num">17B</td>
+                <td class="num"><span class="pill">3.5%</span></td>
+                <td class="num">128</td>
+                <td class="num">2</td>
+                <td class="num">-</td>
+                <td>Apache 2.0</td>
+              </tr>
+            <tr data-model-name="deepseek-v2" data-min="0.08898305084745763">
+                <td><b>DeepSeek-V2</b></td>
+                <td>2024</td>
+                <td class="num">236B</td>
+                <td class="num">21B</td>
+                <td class="num"><span class="pill">8.9%</span></td>
+                <td class="num">160 + 2 shared</td>
+                <td class="num">6</td>
+                <td class="num">128K</td>
+                <td>open</td>
+              </tr>
+            <tr data-model-name="deepseek-v3" data-min="0.05514157973174367">
+                <td><b>DeepSeek-V3</b></td>
+                <td>2024</td>
+                <td class="num">671B</td>
+                <td class="num">37B</td>
+                <td class="num"><span class="pill">5.5%</span></td>
+                <td class="num">256 + 1 shared</td>
+                <td class="num">8</td>
+                <td class="num">128K</td>
+                <td>MIT</td>
+              </tr>
+            <tr data-model-name="llama 4 scout" data-min="0.1559633027522936">
+                <td><b>Llama 4 Scout</b></td>
+                <td>2025</td>
+                <td class="num">109B</td>
+                <td class="num">17B</td>
+                <td class="num"><span class="pill alt">15.6%</span></td>
+                <td class="num">16</td>
+                <td class="num">-</td>
+                <td class="num">10M</td>
+                <td>Llama 4</td>
+              </tr>
+            <tr data-model-name="llama 4 maverick" data-min="0.0425">
+                <td><b>Llama 4 Maverick</b></td>
+                <td>2025</td>
+                <td class="num">400B</td>
+                <td class="num">17B</td>
+                <td class="num"><span class="pill">4.3%</span></td>
+                <td class="num">128</td>
+                <td class="num">-</td>
+                <td class="num">1M</td>
+                <td>Llama 4</td>
+              </tr>
+            <tr data-model-name="qwen3-235b-a22b" data-min="0.09361702127659574">
+                <td><b>Qwen3-235B-A22B</b></td>
+                <td>2025</td>
+                <td class="num">235B</td>
+                <td class="num">22B</td>
+                <td class="num"><span class="pill">9.4%</span></td>
+                <td class="num">128</td>
+                <td class="num">8</td>
+                <td class="num">32K/131K</td>
+                <td>Apache 2.0</td>
+              </tr>
+            <tr data-model-name="kimi k2" data-min="0.032">
+                <td><b>Kimi K2</b></td>
+                <td>2025</td>
+                <td class="num">1.0T</td>
+                <td class="num">32B</td>
+                <td class="num"><span class="pill">3.2%</span></td>
+                <td class="num">384 + 1 shared</td>
+                <td class="num">8</td>
+                <td class="num">256K</td>
+                <td>mod. MIT</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- sources -->
+    <div class="sources">
+      <h4>Sources</h4>
+      <ul>
+        <li><span class="src-tag">arXiv 2006.16668</span> <a href="https://arxiv.org/abs/2006.16668">GShard</a></li>
+        <li><span class="src-tag">arXiv 2101.03961</span> <a href="https://arxiv.org/abs/2101.03961">Switch Transformers</a></li>
+        <li><span class="src-tag">arXiv 2401.04088</span> <a href="https://arxiv.org/abs/2401.04088">Mixtral of Experts</a></li>
+        <li><span class="src-tag">arXiv 2405.04434</span> <a href="https://arxiv.org/abs/2405.04434">DeepSeek-V2</a></li>
+        <li><span class="src-tag">arXiv 2412.19437</span> <a href="https://arxiv.org/abs/2412.19437">DeepSeek-V3</a></li>
+        <li><span class="src-tag">Databricks</span> <a href="https://www.databricks.com/blog/introducing-dbrx">DBRX blog</a></li>
+        <li><span class="src-tag">xAI</span> <a href="https://github.com/xai-org/grok-1">Grok-1 weights</a></li>
+        <li><span class="src-tag">Snowflake</span> <a href="https://www.snowflake.com/blog/arctic-open-efficient-foundation-language-models-snowflake/">Arctic</a></li>
+        <li><span class="src-tag">Meta</span> Llama 4 model cards</li>
+        <li><span class="src-tag">Qwen</span> Qwen3-235B-A22B technical report</li>
+        <li><span class="src-tag">Moonshot</span> Kimi K2 model card</li>
+      </ul>
+    </div>
+
+    <!-- previous and next chapter -->
+    <nav class="ch-foot">
+      <a class="prev" href="hardware.html">
+        <span class="cf-dir">previous chapter</span>
+        <span class="cf-title">Hardware</span>
+      </a>
+      <a class="next" href="timeline.html">
+        <span class="cf-dir">next chapter</span>
+        <span class="cf-title">Timeline</span>
+      </a>
+    </nav>
+
+  </main>
+  <footer class="foot">
+    <span><b>LLM Primer</b>, a plain-language guide to large language models</span>
+    <span>static HTML, CSS, and one small script</span>
+    <span class="f-links">
+      <a href="index.html">Home</a>
+      <a href="training.html">Training</a>
+      <a href="glossary.html">Glossary</a>
+    </span>
+  </footer>
+</div>
+</div>
+<script src="js/filter.js"></script>
+</body>
+</html>

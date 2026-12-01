@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>LLM Primer - Home</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cg%20fill='none'%20stroke='%237c5cff'%20stroke-width='1.7'%3E%3Cellipse%20cx='12'%20cy='12'%20rx='3'%20ry='8.5'/%3E%3Cellipse%20cx='12'%20cy='12'%20rx='3'%20ry='8.5'%20transform='rotate(60%2012%2012)'/%3E%3Cellipse%20cx='12'%20cy='12'%20rx='3'%20ry='8.5'%20transform='rotate(120%2012%2012)'/%3E%3C/g%3E%3Ccircle%20cx='12'%20cy='12'%20r='1.6'%20fill='%237c5cff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<div class="video-bg" aria-hidden="true">
+  <video autoplay muted loop playsinline preload="auto">
+    <source src="assets/video/bg-loop.mp4" type="video/mp4">
+  </video>
+</div>
+<div class="page">
+<div class="app">
+  <header class="nav">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" style="width:38px;height:38px;border-radius:12px" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="12" cy="12" rx="3" ry="8.5"/><ellipse cx="12" cy="12" rx="3" ry="8.5" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="3" ry="8.5" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></span>
+      <span>
+        <span class="b-name">LLM Primer</span>
+        <span class="b-sub">how language models work</span>
+      </span>
+    </a>
+    <nav class="links" aria-label="Pages">
+        <a href="index.html" class="on">Home</a>
+        <a href="training.html">Training</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="hardware.html">Hardware</a>
+        <a href="models.html">Models</a>
+        <a href="timeline.html">Timeline</a>
+        <a href="glossary.html">Glossary</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero sect-in">
+      <span class="h-chip"><span class="dot"></span>a plain-language guide to large language models</span>
+      <h1>A large language model, <em>properly explained.</em></h1>
+      <p class="lede">
+        This site takes a large language model apart, piece by piece, from the bottom up.
+        Tokens, training, the transformer, the hardware it runs on, and the models that
+        define the frontier. No build step, no shortcuts, no hand-waving.
+      </p>
+      <div class="cta-row">
+        <a class="cta big" href="training.html">Start with training</a>
+      </div>
+      <div class="h-meta">
+        <span>seven pages, in reading order</span>
+        <span>every number sourced</span>
+        <span>plain HTML, CSS, JS</span>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-inner sect-in">
+        <div class="sec-head">
+          <span class="sec-num">01</span>
+          <h2>What <em>is</em> an LLM, then?</h2>
+        </div>
+        <p class="sec-lede">
+          A large language model is a neural network trained to predict the next token in a
+          sequence. That is the whole trick. Given some text, it produces a probability
+          distribution over every token in its vocabulary, picks one, and starts again. The
+          "large" part is hundreds of billions of parameters and trillions of training tokens.
+          The "language" part is the vocabulary. The "model" part is the math that turns the
+          first into the second.
+        </p>
+        <div class="g g3">
+          <div class="feat">
+            <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2z"/><path d="M19 21H6"/></svg></span>
+            <h3>It predicts the next token</h3>
+            <p>Show it a sequence of text, it outputs a score for every possible continuation. Pick the highest, append it, <em>repeat.</em> That is generation, in full.</p>
+          </div>
+          <div class="feat">
+            <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span>
+            <h3>It is one giant function</h3>
+            <p>An LLM is a single differentiable function with billions of weights. Input: tokens. Output: probabilities. Training nudges the weights so the probabilities <em>match real text.</em></p>
+          </div>
+          <div class="feat">
+            <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></span>
+            <h3>It is built in layers</h3>
+            <p>Dozens of transformer layers stack on top of each other. Each one reads the running representation, mixes information across tokens via attention, and <em>refines it</em> before passing it on.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-inner sect-in">
+        <div class="sec-head">
+          <span class="sec-num">02</span>
+          <h2>Six chapters, <em>in order.</em></h2>
+        </div>
+        <p class="sec-lede">
+          The chapters build on each other. Training explains where the weights come from.
+          Architecture explains what the weights do. Hardware explains why it costs what it
+          costs. Models, timeline, and glossary are the reference shelf. Read them in order
+          the first time, then jump around.
+        </p>
+        <div class="g g3">
+          <a class="feat" href="training.html" style="text-decoration:none">
+            <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2z"/></svg></span>
+            <h3>Training</h3>
+            <p>Pretraining, fine-tuning, RLHF, FP8, the loss function. Where the weights actually <em>come from.</em></p>
+          </a>
+          <a class="feat" href="architecture.html" style="text-decoration:none">
+            <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></span>
+            <h3>Architecture</h3>
+            <p>From tokens to layers to the transformer itself. Attention, SwiGLU, the residual stream, <em>tensor shapes and all.</em></p>
+          </a>
+          <a class="feat" href="hardware.html" style="text-decoration:none">
+            <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/></svg></span>
+            <h3>Hardware</h3>
+            <p>Why inference is bandwidth-bound. GPUs, HBM, parallelism, and the math that decides how fast tokens <em>actually arrive.</em></p>
+          </a>
+          <a class="feat" href="models.html" style="text-decoration:none">
+            <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></span>
+            <h3>Models</h3>
+            <p>Thirteen landmark systems on one comparison table, every number from a <em>primary source.</em></p>
+          </a>
+          <a class="feat" href="timeline.html" style="text-decoration:none">
+            <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>
+            <h3>Timeline</h3>
+            <p>From 1991's Adaptive Mixtures to Kimi K2, <em>thirty-four years</em> on one spine.</p>
+          </a>
+          <a class="feat" href="glossary.html" style="text-decoration:none">
+            <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2z"/><path d="M19 21H6"/></svg></span>
+            <h3>Glossary</h3>
+            <p>Every term in one index, filterable by category, <em>searchable.</em></p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="final">
+      <span class="f-mark"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="12" cy="12" rx="3" ry="8.5"/><ellipse cx="12" cy="12" rx="3" ry="8.5" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="3" ry="8.5" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></span>
+      <h2>From token to <em>transformer.</em></h2>
+      <p>Seven pages, one path. Start at the beginning and the rest will follow.</p>
+      <div class="cta-row">
+        <a class="cta big" href="training.html">Start with training</a>
+      </div>
+    </section>
+  </main>
+  <footer class="foot">
+    <span><b>LLM Primer</b>, a plain-language guide to large language models</span>
+    <span>static HTML, CSS, and one small script</span>
+    <span class="f-links">
+      <a href="index.html">Home</a>
+      <a href="training.html">Training</a>
+      <a href="glossary.html">Glossary</a>
+    </span>
+  </footer>
+</div>
+</div>
+
+</body>
+</html>

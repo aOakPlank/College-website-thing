@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>LLM Primer - Training</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cg%20fill='none'%20stroke='%237c5cff'%20stroke-width='1.7'%3E%3Cellipse%20cx='12'%20cy='12'%20rx='3'%20ry='8.5'/%3E%3Cellipse%20cx='12'%20cy='12'%20rx='3'%20ry='8.5'%20transform='rotate(60%2012%2012)'/%3E%3Cellipse%20cx='12'%20cy='12'%20rx='3'%20ry='8.5'%20transform='rotate(120%2012%2012)'/%3E%3C/g%3E%3Ccircle%20cx='12'%20cy='12'%20r='1.6'%20fill='%237c5cff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<div class="video-bg" aria-hidden="true">
+  <video autoplay muted loop playsinline preload="auto">
+    <source src="assets/video/bg-loop.mp4" type="video/mp4">
+  </video>
+</div>
+<div class="page">
+<div class="app">
+  <header class="nav">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" style="width:38px;height:38px;border-radius:12px" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="12" cy="12" rx="3" ry="8.5"/><ellipse cx="12" cy="12" rx="3" ry="8.5" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="3" ry="8.5" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></span>
+      <span>
+        <span class="b-name">LLM Primer</span>
+        <span class="b-sub">how language models work</span>
+      </span>
+    </a>
+    <nav class="links" aria-label="Pages">
+        <a href="index.html">Home</a>
+        <a href="training.html" class="on">Training</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="hardware.html">Hardware</a>
+        <a href="models.html">Models</a>
+        <a href="timeline.html">Timeline</a>
+        <a href="glossary.html">Glossary</a>
+    </nav>
+  </header>
+  <nav class="chapter-nav" aria-label="Chapter sections">
+    <a href="#pretrain"><span class="cn-num">01</span> Pretrain</a>
+    <a href="#loss"><span class="cn-num">02</span> The loss</a>
+    <a href="#finetune"><span class="cn-num">03</span> Fine-tune</a>
+    <a href="#rlhf"><span class="cn-num">04</span> RLHF</a>
+    <a href="#fp8"><span class="cn-num">05</span> FP8</a>
+    <a href="#balance"><span class="cn-num">06</span> Load balance</a>
+  </nav>
+  <main>
+
+    <!-- chapter hero -->
+    <section class="ch-hero">
+      <span class="ch-kicker">CH 01, training</span>
+      <h1>Where the <em>weights</em> come from.</h1>
+      <p class="ch-lede">
+        An untrained model is a giant function with random numbers where its knowledge should be.
+        Training is the process of nudging those numbers, billions of times, until the function
+        starts producing text that resembles human language. It happens in three broad stages,
+        each with its own objective, its own data, and its own price tag.
+      </p>
+    </section>
+
+    <!-- key numbers -->
+    <section class="sec" style="padding-top:0">
+      <div class="sec-inner">
+        <div class="kpi-strip">
+          <div class="kpi"><span class="k-num">15.5T</span><span class="k-label">Kimi K2 training tokens</span><span class="k-note">Moonshot, Jul 2025</span></div>
+          <div class="kpi"><span class="k-num">2.788M</span><span class="k-label">DeepSeek-V3 GPU-hours</span><span class="k-note">H800 hours, ~$5.576M</span></div>
+          <div class="kpi"><span class="k-num">88.5</span><span class="k-label">DeepSeek-V3 MMLU</span><span class="k-note">arXiv 2412.19437</span></div>
+          <div class="kpi"><span class="k-num">0</span><span class="k-label">K2 loss spikes</span><span class="k-note">MuonClip optimizer</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- diagram -->
+    <div class="px-scene" style="--px-h:170">
+      <div class="px-sticky">
+        <div class="shell">
+          <span class="kicker">01.1, the loop</span>
+          <h2>Forward, loss, backward, <em>step.</em></h2>
+          <p class="stage-note">one training step: tokens in, predictions scored against the next token, gradients backpropagated, optimizer nudges the weights, repeat a trillion times</p>
+          <div class="stage">
+            <span class="stage-hud"><span class="hud-dot"></span> training step</span>
+            <svg class="scene-svg" viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="40" y="80" width="80" height="56" rx="10"/>
+              <rect x="40" y="152" width="80" height="56" rx="10"/>
+              <rect x="40" y="224" width="80" height="56" rx="10"/>
+              <text x="80" y="113" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="currentColor" stroke="none">t1</text>
+              <text x="80" y="185" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="currentColor" stroke="none">t2</text>
+              <text x="80" y="257" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="currentColor" stroke="none">t3</text>
+              <text x="80" y="320" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="currentColor" stroke="none" opacity=".6">tokens in</text>
+
+              <path d="M120 108 C 190 108, 230 170, 300 170"/>
+              <path d="M120 180 C 190 180, 240 170, 300 170"/>
+              <path d="M120 252 C 190 252, 230 170, 300 170"/>
+
+              <text x="370" y="62" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="currentColor" stroke="none" opacity=".6">model</text>
+              <rect x="300" y="80" width="140" height="180" rx="14" stroke-width="2"/>
+              <line x1="300" y1="116" x2="440" y2="116"/>
+              <line x1="300" y1="152" x2="440" y2="152"/>
+              <line x1="300" y1="188" x2="440" y2="188"/>
+              <line x1="300" y1="224" x2="440" y2="224"/>
+              <text x="370" y="285" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="currentColor" stroke="none">N layers</text>
+
+              <path d="M440 170 L 500 170"/>
+              <path d="M494 164 L500 170 L494 176"/>
+              <text x="552" y="105" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="currentColor" stroke="none" opacity=".6">next-token probs</text>
+              <line x1="500" y1="200" x2="604" y2="200"/>
+              <rect x="500" y="130" width="16" height="70" rx="3"/>
+              <rect x="522" y="145" width="16" height="55" rx="3"/>
+              <rect x="544" y="158" width="16" height="42" rx="3" opacity=".55"/>
+              <rect x="566" y="168" width="16" height="32" rx="3" opacity=".45"/>
+              <rect x="588" y="176" width="16" height="24" rx="3" opacity=".35"/>
+
+              <text x="648" y="105" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="#d97706" stroke="none">target</text>
+              <rect x="640" y="130" width="16" height="70" rx="3" stroke="#d97706"/>
+              <path d="M612 165 L 636 165" stroke="#d97706"/>
+              <path d="M630 159 L636 165 L630 171" stroke="#d97706"/>
+              <text x="624" y="150" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="#d97706" stroke="none">loss</text>
+
+              <path d="M648 205 C 648 300, 560 320, 470 320 C 410 320, 370 300, 370 260" stroke="#d97706" stroke-dasharray="5 4"/>
+              <path d="M364 266 L370 260 L376 266" stroke="#d97706"/>
+              <text x="410" y="343" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="#d97706" stroke="none">backward pass, gradients nudge weights</text>
+            </svg>
+            <span class="scene-title">train, one step</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- article -->
+    <article class="article">
+      <h3 id="pretrain">01, pretraining</h3>
+      <p>
+        Pretraining is the expensive part. The model is fed trillions of tokens of raw text
+        scraped from the web, books, code, and licensed corpora, and asked to predict the next
+        token at every position. No labels, no human in the loop, no specific task. Just
+        <em>predict the next token</em>, over and over, until the weights encode enough
+        statistical structure to produce coherent language.
+      </p>
+      <p>
+        The scale is the point. DeepSeek-V3 was trained on 14.8 trillion tokens across 2.788
+        million H800 GPU-hours, which cost roughly $5.576 million at then-current prices. Kimi
+        K2 went further: 15.5 trillion tokens, with zero loss spikes thanks to a new optimizer
+        called MuonClip. The frontier is, at this writing, defined by who can pay for the most
+        tokens on the most GPUs for the longest time.
+      </p>
+<br>
+      <h3 id="loss">02, the loss function</h3>
+      <p>
+        The objective is cross-entropy loss over the vocabulary. For each position, the model
+        outputs a probability distribution across every token it knows, and the loss measures
+        how much probability it assigned to the token that actually came next. Lower is better.
+        Training pushes the weights so that, across trillions of positions, the model
+        gradually assigns more probability to the right next token.
+      </p>
+      <div class="eq">
+        <span class="eq-label">loss</span>
+        <span class="eq-body">L = - (1/N) * sum<sub>i</sub> log P(token<sub>i</sub> | tokens before i)</span>
+      </div>
+      <p>
+        That single number, averaged across the batch, is what the optimizer pushes down. The
+        cross-entropy form is why temperature works at inference time: the model's output is a
+        real probability distribution, and sampling from it at different temperatures is just
+        reshaping that distribution before you pick.
+      </p>
+<br>
+      <h3 id="finetune">03, fine-tuning</h3>
+      <p>
+        A pretrained model is a fluent bullshitter. It has learned the distribution of internet
+        text, which includes confident wrong answers, low-quality prose, and every bias the web
+        has on offer. Fine-tuning is the stage where you steer it toward actually being useful.
+      </p>
+      <p>
+        The recipe is supervised fine-tuning on curated pairs: a prompt, and a high-quality
+        response written by a human or distilled from a stronger model. The model keeps
+        predicting the next token, but now the "right" next token is the one a competent
+        assistant would write. Thousands to millions of pairs, a fraction of the pretraining
+        compute, and the model comes out the other side behaving like an assistant instead of
+        an internet simulator.
+      </p>
+<br>
+      <h3 id="rlhf">04, reinforcement learning from human feedback</h3>
+      <p>
+        RLHF is the finishing pass. A reward model is trained on human preferences: given two
+        responses to the same prompt, which is better? That reward model then scores the
+        language model's outputs, and the language model is fine-tuned to maximize reward
+        using a policy gradient method like PPO or, more recently, GRPO. The effect is to push
+        the model toward responses humans tend to prefer: helpful, harmless, honest, on-topic.
+      </p>
+      <p>
+        Modern variants replace the explicit reward model with rule-based rewards (verifiable
+        math, code that runs) or skip the RL step entirely in favor of more careful supervised
+        fine-tuning. The frontier is contested. The goal is the same: a model that does not
+        just speak fluently, but speaks <em>well</em>.
+      </p>
+      <div class="callout">
+        <span class="co-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11.5V16"/></svg></span>
+        <div class="co-body">
+          <div class="co-t">The three stages in one line</div>
+          <div class="co-d">Pretrain learns to <em>predict</em>. Fine-tune learns to <em>assist</em>. RLHF learns what humans <em>prefer.</em> Each stage is cheaper than the one before it, and each is pointless without the previous one.</div>
+        </div>
+      </div>
+<br>
+      <h3 id="fp8">05, FP8 training</h3>
+      <p>
+        Training a trillion-parameter model in 32-bit floats is a memory and bandwidth
+        nightmare. FP8 training, native on Hopper-class GPUs, halves the memory traffic and
+        roughly doubles the math throughput compared to FP16. DeepSeek-V3 was pretrained
+        end-to-end in FP8, with carefully designed scaling factors per tensor to keep the
+        dynamic range honest. The result is the same model quality at a fraction of the
+        hardware cost, which is how a 671-billion-parameter model got trained for under six
+        million dollars.
+      </p>
+<br>
+      <h3 id="balance">06, load balancing (for MoE models)</h3>
+      <p>
+        Mixture-of-Experts models add a complication: the router. If left alone, a router will
+        collapse onto two or three favorite experts and starve the rest, which wrecks the
+        capacity advantage. Two solutions dominate the frontier.
+      </p>
+      <p>
+        Switch Transformers add an auxiliary loss term that penalizes imbalance, scaled by a
+        small coefficient alpha, typically 0.01. DeepSeek-V3 replaces that with an
+        auxiliary-loss-free strategy: a small per-expert bias controller, nudged up for
+        underused experts and down for overloaded ones, with no gradient pollution at all. Both
+        work. The DeepSeek variant is cleaner.
+      </p>
+      <div class="eq">
+        <span class="eq-label">switch aux</span>
+        <span class="eq-body">L<sub>aux</sub> = alpha * N * sum<sub>i</sub>( f<sub>i</sub> * P<sub>i</sub> ),  alpha = 0.01</span>
+      </div>
+      <p>
+        Where <code>f_i</code> is the realized token fraction routed to expert i and
+        <code>P_i</code> is the mean router probability assigned to expert i. When the
+        distribution is balanced, the products are small. When it collapses, the loss spikes
+        and pushes the router back toward even.
+      </p>
+    </article>
+
+    <!-- sources -->
+    <div class="sources">
+      <h4>Sources</h4>
+      <ul>
+        <li><span class="src-tag">arXiv 2412.19437</span> <a href="https://arxiv.org/abs/2412.19437">DeepSeek-V3 technical report</a></li>
+        <li><span class="src-tag">arXiv 2101.03961</span> <a href="https://arxiv.org/abs/2101.03961">Switch Transformers (aux loss)</a></li>
+        <li><span class="src-tag">Moonshot 2025</span> Kimi K2 model card and technical note</li>
+        <li><span class="src-tag">arXiv 2203.02155</span> <a href="https://arxiv.org/abs/2203.02155">InstructGPT (RLHF)</a></li>
+      </ul>
+    </div>
+
+    <!-- previous and next chapter -->
+    <nav class="ch-foot">
+      <a class="prev" href="index.html">
+        <span class="cf-dir">previous</span>
+        <span class="cf-title">Home</span>
+      </a>
+      <a class="next" href="architecture.html">
+        <span class="cf-dir">next chapter</span>
+        <span class="cf-title">Architecture</span>
+      </a>
+    </nav>
+
+  </main>
+  <footer class="foot">
+    <span><b>LLM Primer</b>, a plain-language guide to large language models</span>
+    <span>static HTML, CSS, and one small script</span>
+    <span class="f-links">
+      <a href="index.html">Home</a>
+      <a href="training.html">Training</a>
+      <a href="glossary.html">Glossary</a>
+    </span>
+  </footer>
+</div>
+</div>
+
+</body>
+</html>

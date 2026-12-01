@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>LLM Primer - Architecture</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cg%20fill='none'%20stroke='%237c5cff'%20stroke-width='1.7'%3E%3Cellipse%20cx='12'%20cy='12'%20rx='3'%20ry='8.5'/%3E%3Cellipse%20cx='12'%20cy='12'%20rx='3'%20ry='8.5'%20transform='rotate(60%2012%2012)'/%3E%3Cellipse%20cx='12'%20cy='12'%20rx='3'%20ry='8.5'%20transform='rotate(120%2012%2012)'/%3E%3C/g%3E%3Ccircle%20cx='12'%20cy='12'%20r='1.6'%20fill='%237c5cff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<div class="video-bg" aria-hidden="true">
+  <video autoplay muted loop playsinline preload="auto">
+    <source src="assets/video/bg-loop.mp4" type="video/mp4">
+  </video>
+</div>
+<div class="page">
+<div class="app">
+  <header class="nav">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" style="width:38px;height:38px;border-radius:12px" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="12" cy="12" rx="3" ry="8.5"/><ellipse cx="12" cy="12" rx="3" ry="8.5" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="3" ry="8.5" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></span>
+      <span>
+        <span class="b-name">LLM Primer</span>
+        <span class="b-sub">how language models work</span>
+      </span>
+    </a>
+    <nav class="links" aria-label="Pages">
+        <a href="index.html">Home</a>
+        <a href="training.html">Training</a>
+        <a href="architecture.html" class="on">Architecture</a>
+        <a href="hardware.html">Hardware</a>
+        <a href="models.html">Models</a>
+        <a href="timeline.html">Timeline</a>
+        <a href="glossary.html">Glossary</a>
+    </nav>
+  </header>
+  <nav class="chapter-nav" aria-label="Chapter sections">
+    <a href="#tokens"><span class="cn-num">01</span> Tokens</a>
+    <a href="#embed"><span class="cn-num">02</span> Embeddings</a>
+    <a href="#layers"><span class="cn-num">03</span> Layers</a>
+    <a href="#attention"><span class="cn-num">04</span> Attention</a>
+    <a href="#ffn"><span class="cn-num">05</span> FFN</a>
+    <a href="#residual"><span class="cn-num">06</span> Residual</a>
+    <a href="#shapes"><span class="cn-num">07</span> Shapes</a>
+    <a href="#variants"><span class="cn-num">08</span> Variants</a>
+  </nav>
+  <main>
+
+    <!-- chapter hero -->
+    <section class="ch-hero">
+      <span class="ch-kicker">CH 02, structure and architecture</span>
+      <h1>From <em>tokens</em> to a transformer, in one chapter.</h1>
+      <p class="ch-lede">
+        This chapter walks the full data path. Text comes in as characters, gets chopped into
+        tokens, gets embedded into vectors, flows through dozens of transformer layers that mix
+        information across positions via attention and refine it via feed-forward networks,
+        and comes out as a probability distribution over the vocabulary. Every step is a
+        matrix multiplication. The architecture is the shape of those matrices.
+      </p>
+    </section>
+
+    <!-- key numbers -->
+    <section class="sec" style="padding-top:0">
+      <div class="sec-inner">
+        <div class="kpi-strip">
+          <div class="kpi"><span class="k-num">46.7B</span><span class="k-label">Mixtral total params</span><span class="k-note">arXiv 2401.04088</span></div>
+          <div class="kpi"><span class="k-num">12.9B</span><span class="k-label">Mixtral active per token</span><span class="k-note">2 of 8 experts</span></div>
+          <div class="kpi"><span class="k-num">4096</span><span class="k-label">Mixtral d_model</span><span class="k-note">hidden dimension</span></div>
+          <div class="kpi"><span class="k-num">14336</span><span class="k-label">Mixtral d_ff</span><span class="k-note">FFN inner dim</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- diagram -->
+    <div class="px-scene" style="--px-h:170">
+      <div class="px-sticky">
+        <div class="shell">
+          <span class="kicker">02.1, the layer stack</span>
+          <h2>One layer, <em>repeated.</em></h2>
+          <p class="stage-note">a transformer is N copies of the same layer, each reading the running representation and refining it once</p>
+          <div class="stage">
+            <span class="stage-hud"><span class="hud-dot"></span> forward pass</span>
+            <svg class="scene-svg" viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="60" y="290" width="240" height="44" rx="10"/>
+              <text x="180" y="317" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="currentColor" stroke="none">x (d_model = 4096)</text>
+
+              <rect x="100" y="40" width="240" height="44" rx="10"/>
+              <text x="220" y="67" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="currentColor" stroke="none">layer 1</text>
+              <rect x="100" y="96" width="240" height="44" rx="10"/>
+              <text x="220" y="123" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="currentColor" stroke="none">layer 2</text>
+              <rect x="100" y="152" width="240" height="44" rx="10"/>
+              <text x="220" y="179" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="currentColor" stroke="none">layer 3</text>
+              <rect x="100" y="208" width="240" height="44" rx="10"/>
+              <text x="220" y="235" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="currentColor" stroke="none">layer N</text>
+
+              <path d="M180 290 L180 270 L60 270 L60 62 L100 62" stroke-width="2"/>
+              <text x="48" y="180" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="currentColor" stroke="none" transform="rotate(-90 48 180)">residual stream</text>
+
+              <path d="M340 118 L380 118 L380 165 L420 165" stroke-dasharray="5 4"/>
+              <text x="570" y="82" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="currentColor" stroke="none" opacity=".6">one layer, exploded</text>
+              <rect x="420" y="100" width="300" height="160" rx="14" stroke-width="1.5"/>
+              <rect x="440" y="120" width="110" height="26" rx="6"/>
+              <text x="495" y="137" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="currentColor" stroke="none">RMSNorm</text>
+              <rect x="570" y="120" width="110" height="26" rx="6"/>
+              <text x="625" y="137" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="currentColor" stroke="none">Attention</text>
+              <rect x="440" y="170" width="110" height="26" rx="6"/>
+              <text x="495" y="187" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="currentColor" stroke="none">RMSNorm</text>
+              <rect x="570" y="170" width="110" height="26" rx="6"/>
+              <text x="625" y="187" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="currentColor" stroke="none">FFN (SwiGLU)</text>
+              <text x="570" y="240" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="currentColor" stroke="none" opacity=".6">norm -> attn -> norm -> ffn</text>
+            </svg>
+            <span class="scene-title">architecture, layer anatomy</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- article -->
+    <article class="article">
+      <h3 id="tokens">01, tokens</h3>
+      <p>
+        The model does not see characters. It sees tokens: integer IDs drawn from a fixed
+        vocabulary, typically around 50,000 to 200,000 entries. A tokenizer (Byte-Pair Encoding
+        in most modern models) chops raw text into these tokens using a learned merge table.
+        Common words are single tokens; rare ones get split into pieces. The word "tokenize"
+        might be one token. The word "tokenization" might be two: "token" and "ization".
+      </p>
+      <p>
+        The tokenizer is trained once, separately from the model, and frozen. It is not
+        differentiable, it is not learned during pretraining, and it is the reason
+        case-sensitivity, whitespace, and code formatting all matter to the model. Every
+        quirk of tokenization is a quirk the model has to learn to live with.
+      </p>
+
+      <h3 id="embed">02, embeddings</h3>
+      <p>
+        Each token ID gets looked up in an embedding matrix of shape
+        <code>[vocab_size, d_model]</code>. The row it pulls out is a learned
+        <code>d_model</code>-dimensional vector (4096 for Mixtral, up to 7168 or more for the
+        largest models). That vector is the token's initial representation. It carries no
+        positional information yet.
+      </p>
+      <p>
+        Position comes from a separate embedding (learned, ALiBi, or RoPE depending on the
+        model) added to the token embedding. RoPE, used by Llama, Mixtral, and most modern
+        open models, rotates the query and key vectors at every attention head by an angle
+        that depends on position, which lets the model extrapolate to longer contexts than it
+        was trained on. The result: every token enters layer 1 as a vector that knows what
+        it is and where it sits.
+      </p>
+
+      <h3 id="layers">03, the layer stack</h3>
+      <p>
+        A transformer is N copies of the same layer stacked on top of each other. Mixtral has
+        32, Grok-1 has 64, Kimi K2 has 61. Each layer reads the running representation, mixes
+        information across positions via attention, refines it via a feed-forward network,
+        and writes the result back. The layers are not specialized in advance; specialization
+        emerges during training.
+      </p>
+      <p>
+        Every layer uses a pre-norm residual structure. The input flows straight through to
+        the output, and the layer's work is added on top. This is what makes deep
+        transformers trainable at all: gradients can flow down the residual stream without
+        passing through every layer's nonlinearities.
+      </p>
+
+      <div class="eq">
+        <span class="eq-label">pre-norm</span>
+        <span class="eq-body">x = x + Block( Norm(x) )</span>
+      </div>
+
+      <h3 id="attention">04, attention</h3>
+      <p>
+        Attention is the part that mixes information across positions. For each token, the
+        layer computes three projections of its vector: a query, a key, and a value. The
+        query is dotted with every other token's key to produce a score, the scores are
+        softmaxed into weights, and the weights are used to take a weighted sum of every
+        other token's value. The result replaces the token's representation with a mix of
+        the representations it found most relevant.
+      </p>
+      <div class="eq">
+        <span class="eq-label">attention</span>
+        <span class="eq-body">Attention(Q,K,V) = softmax( Q * K<sup>T</sup> / sqrt(d<sub>k</sub>) ) * V</span>
+      </div>
+      <p>
+        Multi-head attention runs this in parallel across many heads, each with its own
+        learned projections, and concatenates the results. Kimi K2 uses 64 attention heads
+        per layer. DeepSeek-V2 introduced Multi-head Latent Attention (MLA), which compresses
+        the KV cache into a low-rank latent representation, making 128K-token context
+        affordable in memory. The attention block is shared across every expert in an MoE
+        layer; only the FFN gets split.
+      </p>
+
+      <h3 id="ffn">05, the feed-forward network (SwiGLU)</h3>
+      <p>
+        The FFN is where most of the parameters live. After attention has mixed information
+        across positions, each position's vector passes through a feed-forward network
+        independently. Modern open models use the SwiGLU variant: three matrices
+        (gate, up, down). The gate and up projections expand the dimension from
+        <code>d_model</code> to <code>d_ff</code> (typically about 2.7x), the gate output
+        is passed through a SiLU activation, multiplied element-wise by the up output, and
+        then projected back down by the down matrix.
+      </p>
+      <div class="code-block">
+        <div class="cb-head"><span class="cb-lang">python</span></div>
+<pre><span class="c-com"># SwiGLU FFN, the standard expert in modern MoE transformers</span>
+<span class="c-kw">def</span> swiglu(x, w_gate, w_up, w_down):
+    gate = x @ w_gate          <span class="c-com"># [batch, seq, d_ff]</span>
+    up   = x @ w_up            <span class="c-com"># [batch, seq, d_ff]</span>
+    act  = F.silu(gate) * up   <span class="c-com"># SiLU(z) = z * sigmoid(z)</span>
+    <span class="c-kw">return</span> act @ w_down    <span class="c-com"># [batch, seq, d_model]</span></pre>
+      </div>
+      <p>
+        Per-expert parameter count is <code>3 * d_model * d_ff</code>. For Mixtral with
+        <code>d_model = 4096</code> and <code>d_ff = 14336</code>, that is roughly 176 million
+        parameters per expert per layer. Eight experts times 32 layers gives the 46.7 billion
+        total parameter count. Two experts fire per token, which is why the active count is
+        about 12.9 billion.
+      </p>
+
+      <h3 id="residual">06, the residual stream</h3>
+      <p>
+        The residual stream is the model's working memory. Every layer reads from it, computes
+        a small update, and writes back. The attention block adds its update. The FFN adds
+        its update. Nothing overwrites; everything accumulates. This is what makes attention
+        cheap to share across experts in an MoE model: the attention block reads and writes
+        the shared stream, and only the FFN is gated.
+      </p>
+      <p>
+        RMSNorm, used in every modern open model, normalizes each token's vector by its own
+        root-mean-square before passing it to the next block. It has no mean subtraction,
+        which makes it cheaper than LayerNorm and apparently just as good. The norm is
+        applied <em>inside</em> the residual branch (pre-norm), not on the stream itself.
+      </p>
+      <div class="eq">
+        <span class="eq-label">RMSNorm</span>
+        <span class="eq-body">RMSNorm(x) = ( x / sqrt(mean(x<sup>2</sup>) + eps) ) * gamma</span>
+      </div>
+
+      <h3 id="shapes">07, the tensor-shape trace</h3>
+      <p>
+        Walking one Mixtral layer with a batch of one and a sequence of length L, the shapes
+        look like this. Every step is a matrix multiplication, and the parameter count of the
+        whole model falls out of multiplying these shapes through 32 layers.
+      </p>
+      <div class="table-wrap">
+        <table class="cmp">
+          <thead>
+            <tr><th>Block</th><th>Operation</th><th class="num">Shape (in to out)</th><th class="num">Params</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><b>norm 1</b></td><td>RMSNorm</td><td class="num">[4096] to [4096]</td><td class="num">4K</td></tr>
+            <tr><td><b>attention</b></td><td>32 heads, Q/K/V/O</td><td class="num">[L,4096] to [L,4096]</td><td class="num">67M</td></tr>
+            <tr><td><b>router</b></td><td>linear + top-2</td><td class="num">[4096] to [2]</td><td class="num">32K</td></tr>
+            <tr><td><b>expert FFN x2</b></td><td>SwiGLU (gate/up/down)</td><td class="num">[4096] to [14336] to [4096]</td><td class="num">2 x 176M</td></tr>
+            <tr><td><b>combine</b></td><td>weighted sum, renormalized</td><td class="num">[4096]</td><td class="num">0</td></tr>
+            <tr><td colspan="3"><b>x 32 layers, total</b></td><td class="num"><span class="pill">46.7B total</span></td></tr>
+            <tr><td colspan="3"><b>active per token</b> (2 of 8 experts)</td><td class="num"><span class="pill alt">~12.9B active</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="variants">08, architectural variants</h3>
+      <p>
+        The recipe above is the common skeleton. The frontier models deviate from it in
+        four main ways.
+      </p>
+      <div class="cols-2">
+        <div class="feat">
+          <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M9 6h6a3 3 0 0 1 3 3v6"/></svg></span>
+          <h3>Many small experts</h3>
+          <p>DBRX uses 16 experts with top-4 routing. DeepSeek-V3 uses 256 experts with top-8. Smaller experts, finer specialization, same active budget.</p>
+        </div>
+        <div class="feat">
+          <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/></svg></span>
+          <h3>Shared experts</h3>
+          <p>DeepSeek-V2 introduced always-on shared experts alongside the routed pool, anchoring common knowledge so the routed experts can specialize.</p>
+        </div>
+        <div class="feat">
+          <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4a3 3 0 0 1 3 3V14"/></svg></span>
+          <h3>Dense plus MoE hybrid</h3>
+          <p>Snowflake Arctic interleaves a 10B dense model with a 128-expert MoE, totaling 480B params with only 17B active.</p>
+        </div>
+        <div class="feat">
+          <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>
+          <h3>Sparse attention</h3>
+          <p>Kimi K2 and Llama 4 use sparse or sliding-window attention patterns alongside dense heads, trading a little quality for long-context affordability.</p>
+        </div>
+      </div>
+
+      <div class="callout">
+        <span class="co-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2z"/></svg></span>
+        <div class="co-body">
+          <div class="co-t">The whole architecture in one line</div>
+          <div class="co-d">Tokens in, embeddings, then N layers of <em>norm, attention, norm, FFN,</em> each adding to a residual stream, then a final norm and a projection back to vocabulary size. Softmax. Pick a token. Repeat.</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- sources -->
+    <div class="sources">
+      <h4>Sources</h4>
+      <ul>
+        <li><span class="src-tag">arXiv 2401.04088</span> <a href="https://arxiv.org/abs/2401.04088">Mixtral of Experts</a></li>
+        <li><span class="src-tag">arXiv 2405.04434</span> <a href="https://arxiv.org/abs/2405.04434">DeepSeek-V2 (MLA, shared experts)</a></li>
+        <li><span class="src-tag">arXiv 2002.05202</span> <a href="https://arxiv.org/abs/2002.05202">Root Mean Square Layer Normalization</a></li>
+        <li><span class="src-tag">arXiv 2204.02311</span> <a href="https://arxiv.org/abs/2204.02311">RoFormer (RoPE)</a></li>
+        <li><span class="src-tag">arXiv 2002.05202</span> <a href="https://arxiv.org/abs/2201.05202">SwiGLU paper</a></li>
+      </ul>
+    </div>
+
+    <!-- previous and next chapter -->
+    <nav class="ch-foot">
+      <a class="prev" href="training.html">
+        <span class="cf-dir">previous chapter</span>
+        <span class="cf-title">Training</span>
+      </a>
+      <a class="next" href="hardware.html">
+        <span class="cf-dir">next chapter</span>
+        <span class="cf-title">Hardware</span>
+      </a>
+    </nav>
+
+  </main>
+  <footer class="foot">
+    <span><b>LLM Primer</b>, a plain-language guide to large language models</span>
+    <span>static HTML, CSS, and one small script</span>
+    <span class="f-links">
+      <a href="index.html">Home</a>
+      <a href="training.html">Training</a>
+      <a href="glossary.html">Glossary</a>
+    </span>
+  </footer>
+</div>
+</div>
+
+</body>
+</html>

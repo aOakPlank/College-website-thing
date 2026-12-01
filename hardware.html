@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>LLM Primer - Hardware</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cg%20fill='none'%20stroke='%237c5cff'%20stroke-width='1.7'%3E%3Cellipse%20cx='12'%20cy='12'%20rx='3'%20ry='8.5'/%3E%3Cellipse%20cx='12'%20cy='12'%20rx='3'%20ry='8.5'%20transform='rotate(60%2012%2012)'/%3E%3Cellipse%20cx='12'%20cy='12'%20rx='3'%20ry='8.5'%20transform='rotate(120%2012%2012)'/%3E%3C/g%3E%3Ccircle%20cx='12'%20cy='12'%20r='1.6'%20fill='%237c5cff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<div class="video-bg" aria-hidden="true">
+  <video autoplay muted loop playsinline preload="auto">
+    <source src="assets/video/bg-loop.mp4" type="video/mp4">
+  </video>
+</div>
+<div class="page">
+<div class="app">
+  <header class="nav">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" style="width:38px;height:38px;border-radius:12px" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="12" cy="12" rx="3" ry="8.5"/><ellipse cx="12" cy="12" rx="3" ry="8.5" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="3" ry="8.5" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></span>
+      <span>
+        <span class="b-name">LLM Primer</span>
+        <span class="b-sub">how language models work</span>
+      </span>
+    </a>
+    <nav class="links" aria-label="Pages">
+        <a href="index.html">Home</a>
+        <a href="training.html">Training</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="hardware.html" class="on">Hardware</a>
+        <a href="models.html">Models</a>
+        <a href="timeline.html">Timeline</a>
+        <a href="glossary.html">Glossary</a>
+    </nav>
+  </header>
+  <nav class="chapter-nav" aria-label="Chapter sections">
+    <a href="#bandwidth"><span class="cn-num">01</span> Bandwidth</a>
+    <a href="#parallel"><span class="cn-num">02</span> Parallelism</a>
+    <a href="#vram"><span class="cn-num">03</span> VRAM</a>
+    <a href="#math"><span class="cn-num">04</span> The math</a>
+    <a href="#calc"><span class="cn-num">05</span> Calculator</a>
+  </nav>
+  <main>
+
+    <!-- chapter hero -->
+    <section class="ch-hero">
+      <span class="ch-kicker">CH 03, hardware</span>
+      <h1>Sparse compute, <em>dense memory.</em></h1>
+      <p class="ch-lede">
+        The clever part of a Mixture-of-Experts model is that it activates only a few experts
+        per token, which saves compute. The expensive part is that every expert sits in VRAM
+        whether it fires or not. The result is that inference is memory-bandwidth-bound: the
+        bottleneck is not how fast the GPU can multiply matrices, it is how fast it can read
+        the weights out of HBM.
+      </p>
+    </section>
+
+    <!-- key numbers -->
+    <section class="sec" style="padding-top:0">
+      <div class="sec-inner">
+        <div class="kpi-strip">
+          <div class="kpi"><span class="k-num">74 GB</span><span class="k-label">reads per token, DS-V3 FP16</span><span class="k-note">37B params x 2 bytes</span></div>
+          <div class="kpi"><span class="k-num">3.35 TB/s</span><span class="k-label">H100 HBM3 bandwidth</span><span class="k-note">NVIDIA datasheet</span></div>
+          <div class="kpi"><span class="k-num">~50x</span><span class="k-label">PCIe slower than HBM</span><span class="k-note">~0.064 TB/s PCIe</span></div>
+          <div class="kpi"><span class="k-num">2</span><span class="k-label">all-to-all per MoE layer</span><span class="k-note">dispatch + combine</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- diagram -->
+    <div class="px-scene" style="--px-h:170">
+      <div class="px-sticky">
+        <div class="shell">
+          <span class="kicker">03.1, the all-to-all heartbeat</span>
+          <h2>Every MoE layer <em>shuffles every token.</em></h2>
+          <p class="stage-note">expert parallelism: tokens leave their home GPU, fly to whichever GPU holds the expert they were routed to, get computed, and fly back. twice per layer, 61 layers deep.</p>
+          <div class="stage">
+            <span class="stage-hud"><span class="hud-dot"></span> expert parallel</span>
+            <svg class="scene-svg" viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+
+              <g>
+                <rect x="40" y="60" width="100" height="50" rx="10"/><text x="90" y="90" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="currentColor" stroke="none">GPU 0</text>
+                <rect x="40" y="130" width="100" height="50" rx="10"/><text x="90" y="160" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="currentColor" stroke="none">GPU 1</text>
+                <rect x="40" y="200" width="100" height="50" rx="10"/><text x="90" y="230" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="currentColor" stroke="none">GPU 2</text>
+                <rect x="40" y="270" width="100" height="50" rx="10"/><text x="90" y="300" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="currentColor" stroke="none">GPU 3</text>
+                <text x="90" y="40" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="currentColor" stroke="none" opacity=".6">tokens (home)</text>
+              </g>
+
+              <g>
+                <rect x="660" y="60" width="100" height="50" rx="10" stroke="#d97706"/><text x="710" y="90" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="#d97706" stroke="none">experts 0-1</text>
+                <rect x="660" y="130" width="100" height="50" rx="10" stroke="#d97706"/><text x="710" y="160" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="#d97706" stroke="none">experts 2-3</text>
+                <rect x="660" y="200" width="100" height="50" rx="10" stroke="#d97706"/><text x="710" y="230" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="#d97706" stroke="none">experts 4-5</text>
+                <rect x="660" y="270" width="100" height="50" rx="10" stroke="#d97706"/><text x="710" y="300" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="#d97706" stroke="none">experts 6-7</text>
+                <text x="710" y="40" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="#d97706" stroke="none" opacity=".6">expert shards</text>
+              </g>
+
+              <path d="M140 85 C 350 85, 450 145, 660 145"/>
+              <path d="M140 155 C 350 155, 450 85, 660 85"/>
+              <path d="M140 225 C 350 225, 450 290, 660 290"/>
+              <path d="M140 295 C 350 295, 450 215, 660 215"/>
+              <text x="400" y="20" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="currentColor" stroke="none" opacity=".6">dispatch (all-to-all)</text>
+              <text x="400" y="345" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="currentColor" stroke="none" opacity=".6">combine (all-to-all, reverse)</text>
+            </svg>
+            <span class="scene-title">hardware, expert parallelism</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- article -->
+    <article class="article">
+      <h3 id="bandwidth">01, why decode is bandwidth-bound</h3>
+      <p>
+        Generating one token in a 37-billion-active-parameter model (DeepSeek-V3) means reading
+        37 billion parameters from VRAM. In FP16, that is 74 gigabytes per token. The H100's
+        HBM3 feeds the die at 3.35 terabytes per second. The arithmetic, about 74 GFLOP per
+        token, is trivial for a die that can hit roughly 1000 TFLOPS in FP16. The bottleneck
+        is the read, not the math.
+      </p>
+      <div class="eq">
+        <span class="eq-label">token rate</span>
+        <span class="eq-body">tokens/s <= HBM_bandwidth / (active_params * bytes_per_param)</span>
+      </div>
+      <p>
+        This is why batching works: a hundred concurrent requests read the same 74 GB once and
+        pay the bandwidth cost collectively. It is also why quantization (FP8, INT8, INT4)
+        directly multiplies token throughput: fewer bytes per parameter means less to read per
+        token, means more tokens per second on the same hardware.
+      </p>
+
+      <h3 id="parallel">02, three ways to slice a model across GPUs</h3>
+      <p>
+        A single H100 has 80 GB of VRAM. A 671-billion-parameter model needs roughly 1.3 TB in
+        FP16. The model does not fit on one GPU, so it has to be sliced. Three axes dominate.
+      </p>
+      <div class="cols-2">
+        <div class="feat">
+          <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18"/></svg></span>
+          <h3>Tensor parallel (TP)</h3>
+          <p>Slice each weight matrix across GPUs in the same NVLink domain. Every GPU computes a shard of every matrix multiply, then they sync. Tight coupling, caps out around 8 GPUs.</p>
+        </div>
+        <div class="feat">
+          <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="18" rx="1.5"/><rect x="9" y="3" width="6" height="18" rx="1.5"/><rect x="15" y="3" width="6" height="18" rx="1.5"/></svg></span>
+          <h3>Pipeline parallel (PP)</h3>
+          <p>Layers 1 to 8 on GPU 0, 9 to 16 on GPU 1, and so on. Activations flow forward, gradients flow back. Cheap to wire, needs micro-batching to stay busy.</p>
+        </div>
+        <div class="feat">
+          <span class="f-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M9 6h6M6 9v6M18 9v6M9 18h6"/></svg></span>
+          <h3>Expert parallel (EP)</h3>
+          <p>Each GPU owns a subset of the experts. Every MoE layer triggers two all-to-all exchanges: tokens fly out to whichever GPU holds their routed expert, get computed, and fly back. 61 layers deep, that is 122 cross-GPU shuffles per forward pass.</p>
+        </div>
+      </div>
+
+      <h3 id="vram">03, VRAM residency</h3>
+      <p>
+        Every expert sits in VRAM whether it fires or not. A one-trillion-parameter model in
+        FP16 needs about 2 terabytes of VRAM just to sit there. At 80 GB per H100, that is
+        twenty-five GPUs for the weights alone, before KV cache, before activations, before
+        the optimizer state if you are training.
+      </p>
+      <p>
+        The alternative is expert offloading: cold experts in host RAM, paged in on demand.
+        PCIe between host and GPU runs at roughly 0.064 TB/s, about 50x slower than HBM. It
+        works for low-throughput serving, but production prefers residency. If the model fits
+        in VRAM, keep it there.
+      </p>
+
+      <h3 id="math">04, the math, concretely</h3>
+      <p>
+        DeepSeek-V3 has 256 routed experts, 1 shared, and activates top-8 of 256. Each token
+        needs 37 billion parameters read from VRAM in FP16. Multiply out:
+      </p>
+      <div class="eq">
+        <span class="eq-label">bytes/token</span>
+        <span class="eq-body">37B params * 2 bytes (FP16) = 74 GB read per token</span>
+      </div>
+      <div class="eq">
+        <span class="eq-label">theoretical max</span>
+        <span class="eq-body">3.35 TB/s / 74 GB = ~45 tokens/s per H100 (single stream)</span>
+      </div>
+      <p>
+        In practice, throughput is lower because of the all-to-all exchanges, KV cache reads,
+        and overhead. But the formula tells you the ceiling: if you want more tokens per
+        second, either ship faster HBM (H200 hits 4.8 TB/s), halve the bytes per parameter
+        (FP8), or batch more concurrent requests to amortize the read.
+      </p>
+
+      <h3 id="calc">05, run the numbers yourself</h3>
+      <p>
+        The interactive calculators from the original field guide were JavaScript widgets.
+        Rather than ship a heavy widget, here is the formula and a worked example. Plug in
+        your own numbers.
+      </p>
+      <div class="code-block">
+        <div class="cb-head"><span class="cb-lang">formula</span></div>
+<pre><span class="c-com"># estimate VRAM for a given MoE config</span>
+d_ff      = d_model * 2.7
+expert    = 3 * d_model * d_ff
+attn      = 4 * d_model * d_model
+total     = L * (attn + N * expert)
+active    = L * (attn + k * expert)
+vram_fp16 = total * 2        <span class="c-com"># bytes</span>
+sparsity  = active / total   <span class="c-com"># % active per token</span>
+
+<span class="c-com"># verdict</span>
+<span class="c-com"># < 6%  -> ultra-sparse (K2, V3)</span>
+<span class="c-com"># < 12% -> healthy MoE (Mixtral-era)</span>
+<span class="c-com"># < 25% -> coarse MoE (DBRX)</span>
+<span class="c-com"># else  -> effectively dense</span></pre>
+      </div>
+      <p>
+        For Mixtral: <code>d_model = 4096</code>, <code>d_ff = 14336</code>, <code>L = 32</code>,
+        <code>N = 8</code>, <code>k = 2</code>. That gives 46.7B total, 12.9B active, a
+        sparsity of 27.6%, and a VRAM footprint of about 93 GB in FP16. One H100 cannot hold
+        it; two can.
+      </p>
+
+      <div class="callout warn">
+        <span class="co-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 20h20z"/><path d="M12 9v4M12 17h.01"/></svg></span>
+        <div class="co-body">
+          <div class="co-t">The trap</div>
+          <div class="co-d">Sparse compute does not buy you <em>sparse memory.</em> Activating 5% of the experts means you do 5% of the FLOPs, but you still need 100% of the weights resident. The economics flip the moment VRAM, not compute, is your constraint.</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- sources -->
+    <div class="sources">
+      <h4>Sources</h4>
+      <ul>
+        <li><span class="src-tag">NVIDIA</span> <a href="https://www.nvidia.com/en-us/data-center/h100/">H100 datasheet (80 GB HBM3, 3.35 TB/s)</a></li>
+        <li><span class="src-tag">NVIDIA</span> H200 datasheet (141 GB HBM3e, 4.8 TB/s)</li>
+        <li><span class="src-tag">arXiv 2006.16668</span> <a href="https://arxiv.org/abs/2006.16668">GShard (expert placement and all-to-all)</a></li>
+        <li><span class="src-tag">arXiv 2412.19437</span> <a href="https://arxiv.org/abs/2412.19437">DeepSeek-V3 technical report</a></li>
+      </ul>
+    </div>
+
+    <!-- previous and next chapter -->
+    <nav class="ch-foot">
+      <a class="prev" href="architecture.html">
+        <span class="cf-dir">previous chapter</span>
+        <span class="cf-title">Architecture</span>
+      </a>
+      <a class="next" href="models.html">
+        <span class="cf-dir">next chapter</span>
+        <span class="cf-title">Models</span>
+      </a>
+    </nav>
+
+  </main>
+  <footer class="foot">
+    <span><b>LLM Primer</b>, a plain-language guide to large language models</span>
+    <span>static HTML, CSS, and one small script</span>
+    <span class="f-links">
+      <a href="index.html">Home</a>
+      <a href="training.html">Training</a>
+      <a href="glossary.html">Glossary</a>
+    </span>
+  </footer>
+</div>
+</div>
+
+</body>
+</html>
